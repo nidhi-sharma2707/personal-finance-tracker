@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A personal dashboard for tracking income, spending and monthly budgets.">
+  <title>Personal Finance | Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <div><h1>Personal Finance</h1></div>
+      </div>
+      <button id="theme-toggle" type="button" class="secondary theme-btn">Dark mode</button>
+    </div>
+  </header>
+
+  <main class="wrap dashboard">
+    <section class="overview" aria-labelledby="overview-heading">
+      <div class="overview-head">
+        <div>
+          <h2 id="overview-heading">Overview</h2>
+          <p class="subtle" id="overview-period">All transactions</p>
+        </div>
+        <div class="month-field">
+          <label for="month-filter">Period</label>
+          <select id="month-filter"><option value="all">All months</option></select>
+        </div>
+      </div>
+      <div class="cards">
+        <article class="card card-balance" id="balance-card">
+          <div class="card-head"><h3>Net balance</h3><span class="metric-icon" aria-hidden="true">₹</span></div>
+          <p id="net-balance" class="card-value">₹0</p>
+          <p class="card-description">Income minus expenditure</p>
+        </article>
+        <article class="card card-income">
+          <div class="card-head"><h3>Total income</h3><span class="metric-icon incoming" aria-hidden="true">↙</span></div>
+          <p id="total-income" class="card-value">₹0</p>
+          <p id="income-count" class="card-description">0 income transactions</p>
+        </article>
+        <article class="card card-expenditure">
+          <div class="card-head"><h3>Total expenditure</h3><span class="metric-icon outgoing" aria-hidden="true">↗</span></div>
+          <p id="total-expenditure" class="card-value">₹0</p>
+          <p id="expense-count" class="card-description">0 expense transactions</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel entry-panel" aria-labelledby="add-heading">
+        <div class="panel-heading"><h2 id="add-heading">Add a transaction</h2></div>
+        <form id="transaction-form" novalidate>
+          <fieldset class="type-fieldset">
+            <legend>Type</legend>
+            <div class="type-choices">
+              <label class="type-choice">
+                <input type="radio" name="type" value="expenditure" checked>
+                <span><b aria-hidden="true">−</b> Expenditure</span>
+              </label>
+              <label class="type-choice">
+                <input type="radio" name="type" value="income">
+                <span><b aria-hidden="true">+</b> Income</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="field" id="field-amount">
+            <label for="amount">Amount (₹) <span class="req">required</span></label>
+            <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-required="true" placeholder="0.00">
+          </div>
+          <div class="form-pair">
+            <div class="field" id="field-category">
+              <label for="category">Category <span class="req">required</span></label>
+              <select id="category" name="category" aria-required="true"></select>
+            </div>
+            <div class="field" id="field-date">
+              <label for="date">Date <span class="req">required</span></label>
+              <input id="date" name="date" type="date" aria-required="true">
+            </div>
+          </div>
+          <div class="field" id="field-comment">
+            <label for="comment">Comment <span class="opt">optional</span></label>
+            <textarea id="comment" name="comment" rows="2" placeholder="What was this for?"></textarea>
+          </div>
+          <div id="form-errors" class="form-errors" role="alert" hidden></div>
+          <p id="form-status" class="form-status" role="status" hidden></p>
+          <button type="submit" class="primary"><span aria-hidden="true">+</span> Add transaction</button>
+        </form>
+      </section>
+
+      <section class="panel budget-panel" aria-labelledby="budget-heading">
+        <div class="panel-heading"><h2 id="budget-heading">Monthly budget</h2></div>
+        <div class="budget-details">
+          <div class="field budget-field">
+            <label for="monthly-budget">Budget amount (₹)</label>
+            <input id="monthly-budget" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Enter an amount" aria-describedby="budget-status budget-error">
+          </div>
+          <div class="budget-result">
+            <p id="budget-status" class="form-status" role="status">Choose a month to view your budget.</p>
+            <p id="budget-used" class="budget-used" hidden></p>
+          </div>
+        </div>
+        <p id="budget-error" class="form-status is-error" role="alert" hidden></p>
+        <div id="budget-meter" class="budget-meter" hidden>
+          <div class="budget-track" aria-hidden="true"><div id="budget-fill" class="budget-fill"></div></div>
+          <div class="budget-scale"><span>0%</span><span id="budget-percent">0% used</span><span>100%</span></div>
+        </div>
+      </section>
+
+      <section class="panel spending-panel" aria-labelledby="bars-heading">
+        <div class="panel-heading"><h2 id="bars-heading">Expenditure by category</h2><p class="subtle">Largest to smallest</p></div>
+        <div id="category-bars" class="bars" aria-labelledby="bars-heading"></div>
+      </section>
+    </div>
+
+    <section class="panel transactions-panel" aria-labelledby="list-heading">
+      <div class="transactions-head">
+        <div class="panel-heading"><h2 id="list-heading">Transactions</h2><p id="transaction-count" class="subtle">0 transactions</p></div>
+        <div class="data-actions">
+          <button id="export-button" type="button" class="secondary"><span aria-hidden="true">↓</span> Export</button>
+          <button id="import-button" type="button" class="secondary"><span aria-hidden="true">↑</span> Import</button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <p id="data-status" class="form-status" role="status" hidden></p>
+      <div id="transaction-list" class="tx-list" aria-labelledby="list-heading"></div>
+    </section>
+    <footer class="site-footer"><span class="local-dot" aria-hidden="true"></span> Data is stored in this browser on this device.</footer>
+  </main>
+</body>
+</html>
